@@ -38,6 +38,8 @@ export type ApplyFacts = {
   hoursOverlap: string;
   english: string;
   languages: string;
+  /** Skills and experience not on the CV, in your words; the AI uses them for open form questions. */
+  experienceNotes: string;
   /** Monthly amounts in `currency`. Range maximum is asked for when a job states one, never below `floor`. */
   salary: { currency: string; target: number; last: number; floor: number };
   gender: string;
@@ -149,6 +151,7 @@ export const defaultSettings: AppSettings = {
     hoursOverlap: "Yes, I can overlap with US and European working hours.",
     english: "Fluent",
     languages: "",
+    experienceNotes: "",
     salary: { currency: "USD", target: 0, last: 0, floor: 0 },
     gender: "Prefer not to say",
     ethnicity: "Prefer not to say",

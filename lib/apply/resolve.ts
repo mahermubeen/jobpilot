@@ -18,6 +18,14 @@ export type FillStats = Record<AnswerSource, number> & {
   aiName: string | null;
 };
 
+/** Longest experience note sent to the AI, so one pasted essay cannot crowd out the rest of the prompt. */
+export const MAX_EXPERIENCE_NOTES = 1500;
+
+const experienceNotesText = (notes: string | undefined) => {
+  const text = (notes ?? "").trim().slice(0, MAX_EXPERIENCE_NOTES);
+  return text && `Other experience, in the candidate's own words:\n${text}`;
+};
+
 /** Your facts in a few lines, for the rare question that still goes to the AI. */
 export function factsText(f: ApplyFacts): string {
   const lines = [
@@ -29,6 +37,7 @@ export function factsText(f: ApplyFacts): string {
     `Open to: ${f.workModes.join(", ")}; ${f.employmentTypes.join(", ")}; relocation: ${f.relocate ? "yes" : "no"}; travel: ${f.travel ? "yes" : "no"}`,
     f.timezone && `Time zone: ${f.timezone}`,
     f.languages && `Languages: ${f.languages}`,
+    experienceNotesText(f.experienceNotes),
   ];
   return lines.filter(Boolean).join("\n");
 }

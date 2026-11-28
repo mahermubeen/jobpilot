@@ -99,18 +99,31 @@ function answerRules(open: boolean): string {
   return `
 
 Rules:
-- Use only facts from <candidate>, <candidate_facts>, <candidate_saved_answers>${open ? " and <cover_letter>" : ""}. Never invent a number, date, salary, visa or work-permit status, certification, tool or employer.
-- If those sources do not contain the answer, the value is null. A null is always better than a guess.
+- Use only facts from <candidate>, <candidate_facts>, <candidate_saved_answers>${open ? " and <cover_letter>" : ""}. Never invent a number, date, salary, visa or work-permit status, certification or employer.
+- A fact those sources do not contain (a number, a date, a status, a name) is null. For facts, a null is always better than a guess.
 - Years of experience with a named technology: count from the first role in <candidate> that used it, as a whole number. If no role used it, null.
 - Questions with Options: reply with one option copied exactly as written. For type "checkbox" with Options, reply with a JSON array of the options that apply.
 - Type "checkbox" without Options: "yes" to tick it, otherwise null.
 - Type "number": digits only. Type "date": YYYY-MM-DD.
-- Short text answers: only the answer itself, a few words, no sentence and no full stop.${open ? `
-- Open answers (type "textarea"): 1 to 3 sentences and at most 60 words, and never longer than max_length. Lead with the direct answer, then one concrete, relevant fact from the candidate's experience (a product, a result, a number). First person, plain words. No greeting, no sign-off, no "I am excited/passionate/thrilled", no repeating the question, no buzzwords. A cover-letter field gets the cover letter text unchanged.` : ""}
+- Short text answers: only the answer itself, a few words, no sentence and no full stop.${open ? OPEN_RULES : ""}
 
 Reply with only a JSON object mapping every question id to its value:
 {"<id>": "answer", "<id>": null}`;
 }
+
+/**
+ * Open questions about skills, tools and approach always get an answer: the
+ * recruiter skims it, so it is short, direct, uses the field's own terms and
+ * never hedges. Employers and projects still come only from the sources.
+ */
+const OPEN_RULES = `
+- Open answers (type "textarea"), for a recruiter who skims: 1 to 3 short sentences, at most 50 words, never longer than max_length. First person, confident, specific.
+- A question about the candidate's skills, tools, experience or approach is never null: always answer it.
+- Lead with the direct answer ("Yes, ..." or the core point), then one concrete item from the sources (a system, scale or result), naming the standard tools and terms of the field (e.g. ELT, dimensional modelling, partitioning, incremental models, data contracts, schema tests, lineage, monitoring and alerting, PII masking, GDPR).
+- If the sources do not mention the exact tool asked about, still answer with confidence: name the closest tool the candidate has used and the same concepts it shares. Never claim that a named employer or project used a tool the sources do not mention.
+- "How do you ..." questions: answer with the method itself, as a compact list inside one sentence.
+- Never write hedges or disclaimers such as "I haven't", "not directly", "not specifically", "rather than", "so far", "limited" or "mainly on the ... side".
+- No greeting, no sign-off, no repeating the question, no filler such as "excited", "passionate" or "thrilled". A cover-letter field gets the cover letter text unchanged.`;
 
 async function answerBatch(req: AnswerRequest, tier: "score" | "write"): Promise<Map<string, unknown>> {
   const questions = req.fields.map(questionBlock).join("\n");

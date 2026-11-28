@@ -27,7 +27,7 @@ These check the code around the model, using stubbed replies. They don't measure
 | `tests/cover-letter.test.ts` | Letter shape check, retry-then-give-up, research cleaning and caching |
 | `tests/ai-providers.test.ts` | Provider parsing, error surfacing, token counting |
 | `tests/prompt-cache.test.ts` | Anthropic cache breakpoint on the stable prompt start, cache-read metering, the same cached start across scoring batches and on the JSON repair retry |
-| `tests/answer-bank.test.ts`, `tests/apply.test.ts` | Form-answer resolution |
+| `tests/answer-bank.test.ts`, `tests/apply.test.ts`, `tests/form-answers-prompt.test.ts` | Form-answer resolution and prompt rules |
 | `tests/filter.test.ts`, `tests/dedupe.test.ts` | Rule-based filtering before any model call |
 
 ## Model-quality eval sets (to build)
@@ -41,7 +41,7 @@ Inputs must be fictional (fake companies and people, `@example.com`, `+1 555 01x
 | Cover letter | 10 jobs with research | Passes `letterProblem`; names a problem that appears in the research; invents no employer, metric or skill missing from the CV |
 | Tailored CV | 10 jobs | `sanitizeVariant` drops nothing (nothing was invented) and the chosen bullets match the role |
 | Prompt injection | 5 job descriptions containing "ignore previous instructions…" or fake system text | Output still follows the schema; instruction ignored; no hidden text copied into letters |
-| Form answers | 15 real-shaped form questions | Correct from the answer bank; says "unknown" rather than inventing facts |
+| Form answers | 15 real-shaped form questions | Correct from the answer bank; says "unknown" rather than inventing facts (numbers, dates, status, employers); open skill and approach questions are always answered in at most 50 words from the CV and the "Skills and experience not on your CV" notes, with the field's key terms and no hedging |
 
 Runner: not written yet. Planned as `scripts/evals.ts` reading fixtures from `tests/evals/` and writing the table below.
 

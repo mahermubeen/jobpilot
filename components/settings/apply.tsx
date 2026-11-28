@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Card, Check, Input, Label, Select, Tag, useAction } from "@/components/ui";
+import { Button, Card, Check, Input, Label, Select, Tag, Textarea, useAction } from "@/components/ui";
 import { api, useLoad } from "@/lib/client";
 import { CURRENCIES } from "@/lib/pay";
 import type { ApplyFacts, AppSettings } from "@/lib/settings";
@@ -135,6 +135,23 @@ function WhereFacts(p: FactsProps) {
   );
 }
 
+function ExperienceNotes({ f, set }: FactsProps) {
+  return (
+    <Label
+      label="Skills and experience not on your CV"
+      hint="One line per tool or area: what you did with it. The AI uses this to answer open questions like “What’s your experience with BigQuery?”"
+    >
+      <Textarea
+        rows={5}
+        maxLength={1500}
+        value={f.experienceNotes ?? ""}
+        placeholder={"BigQuery: partitioned tables and scheduled queries for reporting\ndbt: staging and mart models, tests, docs"}
+        onChange={(e) => set({ experienceNotes: e.target.value })}
+      />
+    </Label>
+  );
+}
+
 function WorkFacts(p: FactsProps) {
   const { f, set } = p;
   return (
@@ -215,6 +232,7 @@ function FactsCard({ state }: { state: SettingsState }) {
       </div>
       <WhereFacts {...p} />
       <WorkFacts {...p} />
+      <ExperienceNotes {...p} />
       <SalaryFacts {...p} />
       <DiversityFacts {...p} />
     </Card>
