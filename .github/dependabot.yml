@@ -5,6 +5,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # pglite 0.6 ships PostgreSQL 19 and cannot open a data/db written by 0.5.x
+      # (PostgreSQL 18). Hold it until JobPilot can export and re-import the database.
+      - dependency-name: "@electric-sql/pglite"
+        versions: [">=0.6.0"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
