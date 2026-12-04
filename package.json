@@ -15,7 +15,7 @@
     "seed:demo": "tsx scripts/seed-demo.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.133.0",
+    "@anthropic-ai/sdk": "^1.15.0",
     "@electric-sql/pglite": "^0.5.17",
     "@react-pdf/renderer": "^4.9.1",
     "apify-client": "^2.25.0",
